@@ -2,7 +2,9 @@
 import ipaddress, os, socket
 from urllib.parse import urlparse
 
-DEFAULT_HOSTS = "archive.org,jamendo.com"
+# YouTube / YouTube Music are enabled for yt-dlp extraction.
+# Use only content you are authorized to download.
+DEFAULT_HOSTS = "archive.org,jamendo.com,music.youtube.com,youtube.com,youtu.be,youtube-nocookie.com"
 ALLOWED = [h.strip().lower() for h in os.getenv("ALLOWED_HOSTS", DEFAULT_HOSTS).split(",") if h.strip()]
 AUDIO_EXT = (".mp3", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".wav")
 
