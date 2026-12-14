@@ -99,6 +99,7 @@ async def direct(url: str, tmp: Path) -> Path:
 async def with_ytdlp(url: str, tmp: Path) -> Path:
     cmd = [
         "yt-dlp", "--no-playlist", "--no-warnings", "--restrict-filenames", "--js-runtimes", "node",
+        "--extractor-args", "youtube:player_client=tv,web_safari",
         "--max-filesize", f"{MAX_MB}M",
         "-x", "--audio-format", "mp3", "--audio-quality", "0",
         "--embed-metadata", "--embed-thumbnail", "--convert-thumbnails", "jpg",
