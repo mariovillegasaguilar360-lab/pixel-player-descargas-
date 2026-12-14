@@ -98,7 +98,7 @@ async def direct(url: str, tmp: Path) -> Path:
 
 async def with_ytdlp(url: str, tmp: Path) -> Path:
     cmd = [
-        "yt-dlp", "--no-playlist", "--no-warnings", "--restrict-filenames",
+        "yt-dlp", "--no-playlist", "--no-warnings", "--restrict-filenames", "--js-runtimes", "node",
         "--max-filesize", f"{MAX_MB}M",
         "-x", "--audio-format", "mp3", "--audio-quality", "0",
         "--embed-metadata", "--embed-thumbnail", "--convert-thumbnails", "jpg",
@@ -112,7 +112,11 @@ async def with_ytdlp(url: str, tmp: Path) -> Path:
         raise HTTPException(504, "Tardó demasiado")
     files = sorted(tmp.glob("*.mp3"), key=lambda p: p.stat().st_size, reverse=True)
     if proc.returncode != 0 or not files:
-        raise HTTPException(422, "No se pudo obtener el audio de ese enlace")
+        # Conserva una pista útil del extractor para diagnosticar el fallo en Render.
+        detail = err.decode("utf-8", errors="replace").strip().splitlines()
+        detail = next((line for line in reversed(detail) if "ERROR:" in line), detail[-1] if detail else "yt-dlp terminó sin generar un MP3")
+        detail = re.sub(r"(?i)(cookie|authorization|token|key)=\S+", r"\1=[oculto]", detail)[:350]
+        raise HTTPException(422, f"No se pudo obtener el audio: {detail}")
     return files[0]
 
 
